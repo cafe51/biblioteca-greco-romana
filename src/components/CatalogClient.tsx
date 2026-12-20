@@ -33,6 +33,69 @@ interface StoredState {
 
 const STORAGE_KEY = "biblioteca-greco-romana-v1";
 
+interface TimelineSectionMeta {
+  id: string;
+  label: string;
+  range: string;
+}
+
+function normalizeText(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+function getTimelineSection(
+  period: Period,
+  periodFilter: "all" | Period
+): TimelineSectionMeta {
+  switch (period) {
+    case "Arcaico":
+      return { id: "arcaico", label: "Período Arcaico", range: PERIOD_RANGES.Arcaico };
+    case "Clássico":
+      return { id: "classico", label: "Período Clássico", range: PERIOD_RANGES.Clássico };
+    case "Helenístico":
+      if (periodFilter === "Helenístico") {
+        return {
+          id: "helenistico",
+          label: "Período Helenístico",
+          range: PERIOD_RANGES.Helenístico,
+        };
+      }
+      return {
+        id: "helenistico-republica",
+        label: "Período Helenístico & República Romana",
+        range: "IV – I a.C.",
+      };
+    case "República Romana":
+      if (periodFilter === "República Romana") {
+        return {
+          id: "republica",
+          label: "República Romana",
+          range: PERIOD_RANGES["República Romana"],
+        };
+      }
+      return {
+        id: "helenistico-republica",
+        label: "Período Helenístico & República Romana",
+        range: "IV – I a.C.",
+      };
+    case "Império Romano":
+      return {
+        id: "imperio",
+        label: "Império Romano",
+        range: PERIOD_RANGES["Império Romano"],
+      };
+    case "Antiguidade Tardia":
+      return {
+        id: "tardia",
+        label: "Antiguidade Tardia",
+        range: PERIOD_RANGES["Antiguidade Tardia"],
+      };
+  }
+}
+
 function buildDefaultState(books: Book[]): StoredState {
   const notes: Record<string, string> = {};
   for (const b of books) {
@@ -52,7 +115,11 @@ interface CatalogClientProps {
 }
 
 export default function CatalogClient({ books }: CatalogClientProps) {
-  const defaultState = useMemo(() => buildDefaultState(books), [books]);
+  const orderedBooks = useMemo(
+    () => [...books].sort((a, b) => a.yearSort - b.yearSort),
+    [books]
+  );
+  const defaultState = useMemo(() => buildDefaultState(orderedBooks), [orderedBooks]);
 
   const [ownedIds, setOwnedIds] = useState<string[]>(defaultState.ownedIds);
   const [priorityIds, setPriorityIds] = useState<string[]>(defaultState.priorityIds);
@@ -102,24 +169,6 @@ export default function CatalogClient({ books }: CatalogClientProps) {
       // Ignore storage quota errors
     }
   }, [hydrated, ownedIds, priorityIds, notes]);
-
-  // Keep Expand/Collapse All button synced when user toggles individual <details>
-  useEffect(() => {
-    const container = listRef.current;
-    if (!container) return;
-
-    const handleToggle = () => {
-      const items = container.querySelectorAll<HTMLDetailsElement>("details.book-card");
-      if (items.length === 0) {
-        setAllExpanded(false);
-        return;
-      }
-      setAllExpanded(Array.from(items).every((el) => el.open));
-    };
-
-    container.addEventListener("toggle", handleToggle, true);
-    return () => container.removeEventListener("toggle", handleToggle, true);
-  });
 
   const ownedSet = useMemo(() => new Set(ownedIds), [ownedIds]);
   const prioritySet = useMemo(() => new Set(priorityIds), [priorityIds]);
@@ -216,8 +265,8 @@ export default function CatalogClient({ books }: CatalogClientProps) {
   };
 
   // Counts for top tabs and progress
-  const totalCount = books.length;
-  const ownedCount = books.filter((b) => ownedSet.has(b.id)).length;
+  const totalCount = orderedBooks.length;
+  const ownedCount = orderedBooks.filter((b) => ownedSet.has(b.id)).length;
   const missingCount = totalCount - ownedCount;
   const progressPct = totalCount > 0 ? Math.round((ownedCount / totalCount) * 100) : 0;
 
@@ -230,8 +279,8 @@ export default function CatalogClient({ books }: CatalogClientProps) {
 
   // Filtered chronological list
   const filteredBooks = useMemo(() => {
-    const q = searchQuery.trim().toLocaleLowerCase("pt-BR");
-    return books.filter((b) => {
+    const q = normalizeText(searchQuery.trim());
+    return orderedBooks.filter((b) => {
       const isOwned = ownedSet.has(b.id);
       if (statusFilter === "missing" && isOwned) return false;
       if (statusFilter === "owned" && !isOwned) return false;
@@ -241,26 +290,28 @@ export default function CatalogClient({ books }: CatalogClientProps) {
       if (onlyPriority && !prioritySet.has(b.id)) return false;
 
       if (q) {
-        const haystack = [
-          b.title,
-          b.originalTitle,
-          b.author,
-          b.summary,
-          b.genre,
-          b.language,
-          b.period,
-          ...b.tags,
-          ...(b.includedWorks ?? []),
-        ]
-          .join(" ")
-          .toLocaleLowerCase("pt-BR");
+        const haystack = normalizeText(
+          [
+            b.title,
+            b.originalTitle,
+            b.author,
+            b.summary,
+            b.collectionNote,
+            b.dateDisplay,
+            b.genre,
+            b.language,
+            b.period,
+            ...b.tags,
+            ...(b.includedWorks ?? []),
+          ].join(" ")
+        );
         if (!haystack.includes(q)) return false;
       }
 
       return true;
     });
   }, [
-    books,
+    orderedBooks,
     ownedSet,
     prioritySet,
     statusFilter,
@@ -271,19 +322,39 @@ export default function CatalogClient({ books }: CatalogClientProps) {
     onlyPriority,
   ]);
 
-  // Group consecutively by period so dividers appear cleanly in chronological order
-  const groupedByPeriod = useMemo(() => {
-    const groups: { period: Period; items: Book[] }[] = [];
+  // Keep Expand/Collapse All button synced when filtered list changes or user toggles individual <details>
+  useEffect(() => {
+    const container = listRef.current;
+    const syncExpandedState = () => {
+      if (!container) {
+        setAllExpanded(false);
+        return;
+      }
+      const items = container.querySelectorAll<HTMLDetailsElement>("details.book-card");
+      setAllExpanded(items.length > 0 && Array.from(items).every((el) => el.open));
+    };
+
+    syncExpandedState();
+    if (!container) return;
+
+    container.addEventListener("toggle", syncExpandedState, true);
+    return () => container.removeEventListener("toggle", syncExpandedState, true);
+  }, [filteredBooks]);
+
+  // Group into monotonic chronological sections so React keys never collide
+  const groupedSections = useMemo(() => {
+    const groups: { meta: TimelineSectionMeta; items: Book[] }[] = [];
     for (const book of filteredBooks) {
+      const meta = getTimelineSection(book.period, periodFilter);
       const last = groups[groups.length - 1];
-      if (!last || last.period !== book.period) {
-        groups.push({ period: book.period, items: [book] });
+      if (!last || last.meta.id !== meta.id) {
+        groups.push({ meta, items: [book] });
       } else {
         last.items.push(book);
       }
     }
     return groups;
-  }, [filteredBooks]);
+  }, [filteredBooks, periodFilter]);
 
   // Track global index so only the first 2 visible covers get fetchPriority="high"
   let renderedIndex = 0;
@@ -548,27 +619,41 @@ export default function CatalogClient({ books }: CatalogClientProps) {
             <p className="mt-2 font-serif text-[15px] text-[#5B5349]">
               Ajuste os filtros ou a busca para visualizar outros títulos da linha do tempo.
             </p>
-            {hasSecondaryFilters && (
-              <button
-                type="button"
-                onClick={handleClearFilters}
-                className="focus-editorial mt-5 inline-flex items-center gap-1.5 rounded-md border border-[#1E1B18] bg-[#1E1B18] px-4 py-2 font-sans text-[12px] font-medium text-[#FFFDF9] hover:bg-[#352F29] cursor-pointer"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Limpar filtros
-              </button>
-            )}
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+              {hasSecondaryFilters && (
+                <button
+                  type="button"
+                  onClick={handleClearFilters}
+                  className="focus-editorial inline-flex items-center gap-1.5 rounded-md border border-[#1E1B18] bg-[#1E1B18] px-4 py-2 font-sans text-[12px] font-medium text-[#FFFDF9] hover:bg-[#352F29] cursor-pointer"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Limpar filtros
+                </button>
+              )}
+              {statusFilter !== "all" && (
+                <button
+                  type="button"
+                  onClick={() => setStatusFilter("all")}
+                  className="focus-editorial inline-flex items-center gap-1.5 rounded-md border border-[#E6DFD3] bg-[#FFFDF9] px-4 py-2 font-sans text-[12px] font-medium text-[#3A342D] hover:border-[#CBBFA9] hover:text-[#1E1B18] cursor-pointer"
+                >
+                  Ver todas as obras
+                </button>
+              )}
+            </div>
           </div>
         ) : (
           <div ref={listRef} className="space-y-8">
-            {groupedByPeriod.map((group) => (
-              <section key={group.period} aria-label={`Período ${group.period}`}>
+            {groupedSections.map((group, idx) => (
+              <section
+                key={`${group.meta.id}-${idx}`}
+                aria-label={group.meta.label}
+              >
                 <div className="mb-3.5 flex items-center gap-3">
                   <h2 className="shrink-0 font-sans text-[11px] font-semibold tracking-[0.16em] uppercase text-[#6B6257]">
-                    Período {group.period}
+                    {group.meta.label}
                   </h2>
                   <span className="shrink-0 font-serif text-[13px] italic text-[#968C7E]">
-                    {PERIOD_RANGES[group.period]}
+                    {group.meta.range}
                   </span>
                   <div className="h-px flex-1 bg-[#E6DFD3]" aria-hidden="true" />
                   <span className="shrink-0 font-sans text-[10.5px] text-[#968C7E] tabular-nums">
