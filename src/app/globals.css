@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-paper: #F7F4EE;
+  --color-surface: #FFFDF9;
+  --color-surface-subtle: #F2ECE1;
+  --color-border-warm: #E6DFD3;
+  --color-border-strong: #CBBFA9;
+  --color-ink: #1E1B18;
+  --color-ink-secondary: #5B5349;
+  --color-ink-muted: #857B6E;
+  --color-terracotta: #9E3F2E;
+  --color-terracotta-soft: #F7ECE9;
+  --color-laurel: #3E5C45;
+  --color-laurel-soft: #EDF3EE;
+  --color-ochre: #9A6B2F;
+  --color-ochre-soft: #FBF4E6;
+
+  --font-display: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+/* Native intrinsic-size transitions for smooth accordion expansion */
+:root {
+  interpolate-size: allow-keywords;
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #F7F4EE;
+  color: #1E1B18;
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle editorial paper texture accent on header */
+.editorial-rule {
+  background-image: linear-gradient(
+    to right,
+    transparent,
+    #D6CBB8 18%,
+    #CBBFA9 50%,
+    #D6CBB8 82%,
+    transparent
+  );
+}
+
+/* Book card disclosure (<details> / <summary>) following Modern Web Guidance */
+.book-card > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.book-card > summary::-webkit-details-marker {
+  display: none;
+}
+
+.book-card > summary::marker {
+  content: "";
+}
+
+.book-card .chevron-icon {
+  rotate: 0deg;
+  flex-shrink: 0;
+}
+
+.book-card[open] > summary .chevron-icon {
+  rotate: 180deg;
+}
+
+.book-card::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.book-card:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .book-card .chevron-icon {
+    transition: rotate 0.2s ease-out;
+  }
+
+  .book-card::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.28s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+/* Elegant spine shadow for book cover thumbnails */
+.book-cover-frame {
+  box-shadow:
+    0 1px 2px rgba(30, 27, 24, 0.08),
+    0 4px 10px rgba(30, 27, 24, 0.09);
+}
+
+/* Subtle focus ring matching editorial palette */
+.focus-editorial:focus-visible {
+  outline: 2px solid #9E3F2E;
+  outline-offset: 2px;
+}
+
+/* Keep sticky filter bar crisp */
+.sticky-controls {
+  background-color: rgba(247, 244, 238, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}

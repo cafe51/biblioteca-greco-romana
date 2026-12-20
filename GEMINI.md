@@ -1,0 +1,26 @@
+# Biblioteca de Ficção Clássica
+
+Catálogo cronológico pessoal de literatura ficcional da Antiguidade Greco-Romana (c. 750 a.C. – c. 500 d.C.), com estética claro editorial e deploy na Vercel.
+
+## Stack
+- Next.js 15 (App Router) + React 19 + TypeScript
+- Tailwind CSS v4
+- Ícones: `lucide-react`
+- Fontes (`next/font/google`): `Cormorant Garamond`, `Newsreader`, `Inter`
+
+## Estrutura Principal
+- `src/data/books.ts`: lista canônica de obras (ordenada por `yearSort` crescente), gêneros, períodos e metadados literários.
+- `src/components/CatalogClient.tsx`: filtros combináveis (status, busca, idioma, gênero, período, prioridade), divisores por período, exportar/importar JSON e persistência em `localStorage` (`biblioteca-greco-romana-v1`).
+- `src/components/BookCard.tsx`: cards horizontais minimalistas expansíveis baseados em `<details>`/`<summary>`.
+- `public/covers/<id>.jpg`: capas reais locais de cada obra.
+- `scripts/fetch_covers.py`: script para baixar e validar capas (Open Library → Google Books → Wikimedia Commons).
+
+## Comandos
+- Dev: `npm run dev`
+- Checar tipos: `npx tsc --noEmit`
+- Build de produção: `npm run build`
+- Baixar capas faltantes: `python3 scripts/fetch_covers.py --only-missing`
+
+## Convenções
+- Ao adicionar uma nova obra em `src/data/books.ts`, manter ordem cronológica (`yearSort`), usar slug único em `id` e adicionar a capa correspondente em `public/covers/<id>.jpg`.
+- Escopo atual: foco apenas no catálogo literário (datas, capas, sinopses, tags). Curadoria de traduções/edições em português ficará para etapa posterior.
