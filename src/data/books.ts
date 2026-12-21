@@ -539,25 +539,69 @@ export const BOOKS: Book[] = [
   },
   {
     id: "hinos-e-hecale-calimaco",
-    title: "Hinos e Hécale",
-    originalTitle: "Hymnoi kaì Hekálē",
+    title: "Hinos",
+    originalTitle: "Hymnoi",
     author: "Calímaco",
     dateDisplay: "c. 265 a.C.",
     yearSort: -265,
     language: "Grego Antigo",
     genre: "Poesia & Epílio",
     period: "Helenístico",
-    form: "6 hinos e fragmentos de epílio narrativo",
+    form: "6 hinos (5 em hexâmetros datílicos e 1 em dísticos elegíacos)",
     ownedDefault: false,
     coverImage: "/covers/hinos-e-hecale-calimaco.jpg",
-    coverAlt: "Capa de Hinos e Hécale, de Calímaco",
+    coverAlt: "Capa de Hinos, de Calímaco",
     summary:
-      "Voz teórica maior da poesia helenística, defensor do poema breve e lapidado contra o épico gigantesco e repetitivo. Nos Hinos renova os mitos divinos com ironia e erudição; em Hécale, narra com delicadeza rara o encontro de Teseu com uma velha camponesa hospitaleira antes da luta contra o Touro de Maratona.",
+      "Os seis Hinos sobreviventes de Calímaco (a Zeus, Apolo, Ártemis, Delos, Banho de Palas e Deméter) representam o auge da poesia helenística erudita. Em vez da solenidade épica tradicional, o poeta alexandrino reinventa o hino com encenação ritual dramática, ironia fina, humor e narrativas míticas memoráveis — como Ártemis ainda menina pedindo arco e ninfas a Zeus, o nascimento de Apolo na ilha errante de Delos, a cegueira de Tirésias após ver Atena no banho e a fome insaciável de Erisícton punido por Deméter. (Calímaco também escreveu o célebre epílio narrativo Hécale, sobre Teseu e a anciã hospitaleira, hoje preservado apenas em fragmentos.)",
     collectionNote:
-      "Sua poética revolucionou Roma: influenciou diretamente Catulo (Carme 64), Virgílio e as Metamorfoses de Ovídio.",
-    tags: ["Epílio", "Alexandria", "Erudição"],
-    knownEditions: [],
-    buyLinks: [],
+      "Dialoga diretamente com os Hinos Homéricos que você já possui, renovando o gênero com erudição helenística; sua poética breve e lapidada revolucionou Roma, influenciando Catulo (Carme 64), Virgílio e as Metamorfoses de Ovídio.",
+    tags: ["Hinos Narrativos", "Alexandria", "Erudição"],
+    knownEditions: [
+      {
+        title: "Hinos Antigos: Homéricos | Calímaco | Órficos | Proclo",
+        publisher: "Editora Madamu",
+        year: "2024",
+        variant: "PT-BR",
+        translator: "Pedro Barbieri (Hinos de Calímaco)",
+        notes:
+          "1ª ed. · Capa dura, bilíngue (grego/português) · ISBN 978-65-86224-57-3 · 468 p. · Volume coletivo com traduções de Pedro Barbieri, Leonardo Antunes, Rafael Brunhara e José C. Baracat Jr.",
+      },
+      {
+        title: "Os Hinos de Calímaco: Poesia e Poética",
+        publisher: "Editora Humanitas (FFLCH-USP)",
+        year: "2012",
+        variant: "PT-BR",
+        translator: "Erika Werner",
+        notes:
+          "Coleção Letras Clássicas · ISBN 978-85-7732-209-1 · 464 p. · Estudo crítico acompanhado do texto grego e tradução dos 6 hinos (esgotada / sebos).",
+      },
+    ],
+    buyLinks: [
+      {
+        store: "Editora Madamu",
+        editionTitle:
+          "Hinos Antigos: Homéricos | Calímaco | Órficos | Proclo (Madamu, 2024)",
+        url: "https://www.madamu.com.br/hinosantigos",
+        variant: "PT-BR",
+        notes: "Site oficial da editora · Capa dura bilíngue · Trad. Pedro Barbieri",
+      },
+      {
+        store: "Amazon Brasil",
+        editionTitle:
+          "Hinos Antigos: Homéricos | Calímaco | Órficos | Proclo (Madamu, 2024)",
+        url: "https://www.amazon.com.br/dp/6586224578",
+        variant: "PT-BR",
+        notes: "Capa dura bilíngue · Vendido pela Editora Madamu",
+      },
+      {
+        store: "Martins Fontes Paulista",
+        editionTitle:
+          "Hinos Antigos: Homéricos | Calímaco | Órficos | Proclo (Madamu, 2024)",
+        url: "https://www.martinsfontespaulista.com.br/hinos-antigos---homericos-%7C-calimaco-%7C-orficos-%7C-proclo-1108047/p",
+        variant: "PT-BR",
+        notes: "Capa dura bilíngue · 468 p.",
+      },
+    ],
   },
   {
     id: "argonauticas-apolonio",
