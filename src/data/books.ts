@@ -17,6 +17,27 @@ export type Period =
   | "Império Romano"
   | "Antiguidade Tardia";
 
+export type PortugueseVariant = "PT-BR" | "PT-PT";
+
+export interface KnownEdition {
+  title: string;
+  publisher: string;
+  year: string;
+  variant: PortugueseVariant;
+  translator?: string;
+  includedWorks?: string[];
+  notes?: string;
+}
+
+export interface BuyLink {
+  store: string;
+  editionTitle: string;
+  url: string;
+  variant: PortugueseVariant;
+  includedWorks?: string[];
+  notes?: string;
+}
+
 export interface Book {
   id: string;
   title: string;
@@ -36,6 +57,8 @@ export interface Book {
   includedWorks?: string[];
   tags: string[];
   defaultNote?: string;
+  knownEditions: KnownEdition[];
+  buyLinks: BuyLink[];
 }
 
 export const LANGUAGES: Language[] = ["Grego Antigo", "Latim"];
@@ -88,6 +111,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Pedra angular de toda a coleção: quase todas as epopeias, tragédias e epílios posteriores — de Ésquilo e Virgílio a Quinto de Esmirna — dialogam diretamente com seus versos.",
     tags: ["Ciclo Troiano", "Guerra", "Hexâmetro"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "odisseia",
@@ -108,6 +133,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Matriz do romance de aventuras e das narrativas de viagem antiga; ecoa diretamente nas Argonáuticas, na Eneida, em Luciano e nos romances gregos.",
     tags: ["Ciclo Troiano", "Viagem & Retorno", "Aventura"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "teogonia",
@@ -128,6 +155,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Base mítica indispensável para ler a Biblioteca Mitológica de Apolodoro, as Metamorfoses de Ovídio e a poesia helenística.",
     tags: ["Cosmogonia", "Deuses", "Mitologia"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "trabalhos-e-dias",
@@ -148,6 +177,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Completa o par fundacional de Hesíodo ao lado da Teogonia e oferece o primeiro grande retrato da fábula do gavião e do rouxinol na literatura grega.",
     tags: ["Prometeu & Pandora", "Idades do Homem", "Fábula"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "hinos-homericos",
@@ -168,6 +199,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "O Hino a Deméter serve de contraponto arcaico direto para O Rapto de Prosérpina, de Claudiano, escrito quase mil anos depois.",
     tags: ["Hinos Narrativos", "Deuses", "Mitologia"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "escudo-de-hercules",
@@ -188,6 +221,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Responde diretamente à descrição do escudo de Aquiles na Ilíada, mas com uma estética mais macabra que antecipa a épica imperial.",
     tags: ["Héracles", "Écfrase", "Epílio"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "fabulas-esopo",
@@ -208,6 +243,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Na estante, ganha continuidade poética natural quando acompanhada pelas fábulas de Fedro (em latim) e de Bábrio (em grego).",
     tags: ["Fábula", "Sátira Moral", "Tradição Oral"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "tragedias-esquilo",
@@ -237,6 +274,8 @@ export const BOOKS: Book[] = [
       "Prometeu Acorrentado (autoria debatida)",
     ],
     tags: ["Tragédia Grega", "Atenas", "Ciclo Tebano"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "tragedias-sofocles",
@@ -266,6 +305,8 @@ export const BOOKS: Book[] = [
       "Édipo em Colono",
     ],
     tags: ["Tragédia Grega", "Ironia Trágica", "Ciclo Tebano"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "tragedias-euripides",
@@ -302,6 +343,8 @@ export const BOOKS: Book[] = [
       "O Ciclope (drama satírico)",
     ],
     tags: ["Tragédia Grega", "Psicologia", "Mitologia"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "comedias-aristofanes",
@@ -335,6 +378,8 @@ export const BOOKS: Book[] = [
       "Pluto (388 a.C.)",
     ],
     tags: ["Comédia Antiga", "Sátira Política", "Atenas"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "comedias-menandro",
@@ -363,6 +408,8 @@ export const BOOKS: Book[] = [
       "O Sicioniano (Sikyṓnios)",
     ],
     tags: ["Comédia Nova", "Cotidiano", "Teatro Grego"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "idilios-teocrito",
@@ -383,6 +430,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Modelo imediato das Bucólicas de Virgílio e da atmosfera pastoral que mais tarde floresce em Dáfnis e Cloé, de Longo.",
     tags: ["Pastoral", "Mimos Urbanos", "Alexandria"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "alexandra-licofron",
@@ -403,6 +452,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Joia helenística que você já possui — conecta o Ciclo Troiano à mitografia erudita de Calímaco, Higino e Apolodoro.",
     tags: ["Profecia", "Ciclo Troiano", "Enigmático"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "hinos-e-hecale-calimaco",
@@ -423,6 +474,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Sua poética revolucionou Roma: influenciou diretamente Catulo (Carme 64), Virgílio e as Metamorfoses de Ovídio.",
     tags: ["Epílio", "Alexandria", "Erudição"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "argonauticas-apolonio",
@@ -443,6 +496,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Ponte decisiva entre Homero e Virgílio (a Dido da Eneida nasce da Medeia de Apolônio) e matriz da versão latina de Valério Flaco.",
     tags: ["Argonautas", "Medeia", "Psicologia"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "comedias-plauto",
@@ -473,6 +528,8 @@ export const BOOKS: Book[] = [
       "A Comédia do Fantasma (Mostellaria)",
     ],
     tags: ["Comédia Romana", "Farsa", "República"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "comedias-terencio",
@@ -501,6 +558,8 @@ export const BOOKS: Book[] = [
       "Os Irmãos (Adelphoe)",
     ],
     tags: ["Comédia Romana", "Humanismo", "Dramas Familiares"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "batracomiomaquia",
@@ -521,6 +580,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Contraponto leve e hilário para a Ilíada que você já tem, mostrando como os próprios antigos sabiam rir de seu gênero mais solene.",
     tags: ["Paródia Épica", "Humor", "Animais"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "carme-64-catulo",
@@ -541,6 +602,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Herdeiro direto de Calímaco e Apolônio de Rodes em Roma; antecipa tanto o lamento de Dido na Eneida quanto as Heroides de Ovídio.",
     tags: ["Epílio", "Ariadne", "Écfrase"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "bucolicas-virgilio",
@@ -561,6 +624,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Completa o lado ficcional/pastoral de Virgílio ao lado da Eneida e conversa diretamente com os Idílios de Teócrito.",
     tags: ["Pastoral", "Arcádia", "Éclogas"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "eneida",
@@ -581,6 +646,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "O eixo central da épica latina: todas as grandes epopeias posteriores — de Lucano e Estácio a Valério Flaco e Sílio Itálico — escrevem em diálogo ou ruptura com ela.",
     tags: ["Fundação de Roma", "Ciclo Troiano", "Dido & Eneias"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "heroides-ovidio",
@@ -601,6 +668,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Expande o universo mítico de Homero, Eurípides, Catulo e Virgílio que você já lê na estante, e antecipa as Cartas ficcionais de Álcifron.",
     tags: ["Epistolar", "Vozes Femininas", "Mitologia"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "metamorfoses-ovidio",
@@ -621,6 +690,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Ao lado da Teogonia e de Apolodoro, forma o coração mítico da sua biblioteca; dialoga depois com os mitos raros de Antonino Liberal e o romance de Apuleio.",
     tags: ["Mitologia", "Transformação", "Narrativas Encaixadas"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "fastos-ovidio",
@@ -641,6 +712,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Complemento ideal para as Metamorfoses de Ovídio, trazendo um lado mais romano, ritual e surpreendentemente bem-humorado.",
     tags: ["Lendas Romanas", "Calendário Mítico", "Elegia"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "fabulas-higino",
@@ -661,6 +734,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "O par perfeito em latim para a Biblioteca Mitológica de Apolodoro, servindo como referência ágil e fonte de mitos raros.",
     tags: ["Mitologia", "Tragédias Perdidas", "Compêndio"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "fabulas-fedro",
@@ -681,6 +756,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Dá continuidade romana às Fábulas de Esopo que você já possui e antecede as fábulas versificadas de Bábrio em grego.",
     tags: ["Fábula", "Sátira Política", "Verso Latino"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "quereas-e-calirroe",
@@ -701,6 +778,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Inaugura o grupo dos cinco grandes romances gregos — você já tem este, As Efesíacas e Dáfnis e Cloé; faltam Aquiles Tácio e Heliodoro.",
     tags: ["Romance Grego", "Aventura", "Mediterrâneo"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "tragedias-seneca",
@@ -731,6 +810,8 @@ export const BOOKS: Book[] = [
       "Tiestes (Thyestes)",
     ],
     tags: ["Tragédia Romana", "Horror & Paixão", "Era de Nero"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "satyricon",
@@ -751,6 +832,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Ao lado de O Asno de Ouro de Apuleio, forma o grande par de romances latinos preservados — ambos já na sua estante.",
     tags: ["Romance Latino", "Sátira", "Era de Nero"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "farsalia-lucano",
@@ -771,6 +854,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "A grande 'anti-Eneida': em vez de celebrar o nascimento do império, lamenta a destruição da liberdade romana.",
     tags: ["Anti-Eneida", "Guerra Civil", "Era de Nero"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "argonauticas-valerio-flaco",
@@ -791,6 +876,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Confronto fascinante com as Argonáuticas helenísticas de Apolônio de Rodes que você já possui — as duas grandes versões do mesmo mito.",
     tags: ["Argonautas", "Medeia", "Épica Flaviana"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "tebaida-estacio",
@@ -812,6 +899,8 @@ export const BOOKS: Book[] = [
       "Obra que deu origem a este catálogo. Une o legado de Ésquilo e Sófocles (Ciclo Tebano) à ambição estrutural dos 12 cantos da Eneida.",
     tags: ["Ciclo Tebano", "Épica Flaviana", "Tragédia & Guerra"],
     defaultNote: "Na lista de aviso da BEC Editora (previsão 2027).",
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "aquileida-estacio",
@@ -832,6 +921,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Prólogo surpreendente para a Ilíada e par natural da Tebaida; foi imensamente lida e estudada durante toda a Idade Média.",
     tags: ["Aquiles", "Ciclo Troiano", "Inacabada"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "punicas-silio-italico",
@@ -852,6 +943,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Fecha o trio da épica flaviana ao lado de Valério Flaco e Estácio, continuando historicamente o embate contra Cartago aberto por Dido na Eneida.",
     tags: ["Guerras Púnicas", "Aníbal", "Épica Flaviana"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "biblioteca-mitologica-apolodoro",
@@ -872,6 +965,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Guia de consulta constante para toda a sua estante — ganha reforço direto com Higino e Antonino Liberal.",
     tags: ["Mitologia", "Compêndio", "Heróis Gregos"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "fabulas-babrio",
@@ -892,6 +987,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Completa o tripé clássico da fábula antiga junto de Esopo (já na estante) e Fedro.",
     tags: ["Fábula", "Verso Grego", "Tradição Esópica"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "efesiacas",
@@ -912,6 +1009,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Um dos três romances gregos que você já possui — serve de contraste conciso antes dos monumentais Leucipa e Clitofonte e As Etiópicas.",
     tags: ["Romance Grego", "Aventura", "Oráculo"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "metamorfoses-antonino-liberal",
@@ -932,6 +1031,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Contraponto grego raro e direto às Metamorfoses de Ovídio e à Biblioteca de Apolodoro.",
     tags: ["Mitologia", "Transformação", "Mitos Raros"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "historia-verdadeira-luciano",
@@ -960,6 +1061,8 @@ export const BOOKS: Book[] = [
       "Diálogos das Cortesãs",
     ],
     tags: ["Sátira", "Viagem Fantástica", "Proto-Ficção Científica"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "asno-de-ouro-apuleio",
@@ -980,6 +1083,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Conversa diretamente com Lúcio ou o Asno (Luciano) e forma com o Satyricon a dupla essencial da ficção latina em prosa.",
     tags: ["Romance Latino", "Magia", "Eros & Psique"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "leucipa-e-clitofonte",
@@ -1000,6 +1105,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Um dos dois grandes romances gregos que ainda faltam para você completar os cinco clássicos sobreviventes.",
     tags: ["Romance Grego", "Ironia", "Primeira Pessoa"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "cartas-alcifron",
@@ -1020,6 +1127,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Conecta o universo urbano de Menandro e a forma epistolar das Heroides de Ovídio em retratos breves de costumes.",
     tags: ["Epistolar", "Cotidiano Ateniense", "Segunda Sofística"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "dafnis-e-cloe",
@@ -1040,6 +1149,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Já na sua estante; dialoga diretamente com a tradição pastoral inaugurada por Teócrito (Idílios) e Virgílio (Bucólicas).",
     tags: ["Romance Grego", "Pastoral", "Coming-of-Age"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "apolonio-rei-de-tiro",
@@ -1060,6 +1171,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Amplia o raro acervo de romances latinos além de Petrônio e Apuleio e faz a ponte para a narrativa medieval.",
     tags: ["Romance Latino", "Enigmas", "Aventura"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "romance-de-alexandre",
@@ -1080,6 +1193,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Mistura viagem fantástica e lenda épica, dialogando tanto com a Odisseia e Luciano quanto com o imaginário da Antiguidade Tardia.",
     tags: ["Fantasia", "Alexandre", "Viagem Fantástica"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "pos-homericas-quinto",
@@ -1100,6 +1215,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "O complemento narrativo mais direto para quem já tem Homero na estante — a verdadeira 'sequência' épica da Ilíada.",
     tags: ["Ciclo Troiano", "Continuação da Ilíada", "Guerra"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "tomada-de-troia-trifiodoro",
@@ -1120,6 +1237,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Compõe um tríptico excelente da poesia breve tardia ao lado de Hero e Leandro (Museu) e O Rapto de Helena (Coluto).",
     tags: ["Ciclo Troiano", "Epílio", "Cavalo de Troia"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "etiopicas-heliodoro",
@@ -1140,6 +1259,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Com Leucipa e Clitofonte, completa os cinco grandes romances gregos sobreviventes na sua coleção.",
     tags: ["Romance Grego", "In Medias Res", "Obra-Prima"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "rapto-de-proserpina-claudiano",
@@ -1160,6 +1281,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Fecha em latim um arco mítico que começou séculos antes no Hino Homérico a Deméter e nas Metamorfoses e Fastos de Ovídio.",
     tags: ["Mitologia", "Submundo", "Antiguidade Tardia"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "dionisiacas-nono",
@@ -1180,6 +1303,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "O encerramento colossal da épica grega pagã, dialogando com o universo de Eurípides (As Bacantes) e a ambição enciclopédica de Ovídio.",
     tags: ["Dioniso", "Barroco Antigo", "Epopeia Monumental"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "hero-e-leandro-museu",
@@ -1200,6 +1325,8 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Inspirado diretamente nas Heroides de Ovídio e na técnica refinada de Nono; seduziu séculos depois Christopher Marlowe e Schiller.",
     tags: ["Epílio", "Amor Trágico", "Helesponto"],
+    knownEditions: [],
+    buyLinks: [],
   },
   {
     id: "rapto-de-helena-coluto",
@@ -1220,5 +1347,7 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Fecha circularmente a linha do tempo: volta ao prólogo da Guerra de Troia quase treze séculos depois de Homero.",
     tags: ["Ciclo Troiano", "Epílio", "Crepúsculo Épico"],
+    knownEditions: [],
+    buyLinks: [],
   },
 ];

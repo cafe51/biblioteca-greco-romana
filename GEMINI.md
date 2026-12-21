@@ -9,9 +9,10 @@ Catálogo cronológico pessoal de literatura ficcional da Antiguidade Greco-Roma
 - Fontes (`next/font/google`): `Cormorant Garamond`, `Newsreader`, `Inter`
 
 ## Estrutura Principal
-- `src/data/books.ts`: lista canônica de obras (ordenada por `yearSort` crescente), gêneros, períodos e metadados literários.
-- `src/components/CatalogClient.tsx`: filtros combináveis (status, busca, idioma, gênero, período, prioridade), divisores por período, exportar/importar JSON e persistência em `localStorage` (`biblioteca-greco-romana-v1`).
-- `src/components/BookCard.tsx`: cards horizontais minimalistas expansíveis baseados em `<details>`/`<summary>`.
+- `src/data/books.ts`: lista canônica de 53 obras (ordenada por `yearSort` crescente), gêneros, períodos, metadados literários e os campos `knownEditions` (edições em `PT-BR`/`PT-PT`, incluindo antigas/esgotadas) e `buyLinks` (links para exemplares novos, ambos suportando `includedWorks` para teatro).
+- `src/lib/currency.ts`: formatação e parsing de valores em BRL (`formatBrl`, `formatBrlInput`, `parseBrlInput`).
+- `src/components/CatalogClient.tsx`: filtros combináveis (status, busca sem acentos, idioma, gênero, período, prioridade), divisores cronológicos monotônicos, card de **Orçamento Total**, exportar/importar JSON e persistência em `localStorage` (`biblioteca-greco-romana-v1`, incluindo `prices`).
+- `src/components/BookCard.tsx`: cards horizontais minimalistas expansíveis (`<details>`/`<summary>`) com preço estimado manual, anotações e seções separadas de edições conhecidas e onde comprar.
 - `public/covers/<id>.jpg`: capas reais locais de cada obra.
 - `scripts/fetch_covers.py`: script para baixar e validar capas (Open Library → Google Books → Wikimedia Commons).
 
@@ -22,5 +23,5 @@ Catálogo cronológico pessoal de literatura ficcional da Antiguidade Greco-Roma
 - Baixar capas faltantes: `python3 scripts/fetch_covers.py --only-missing`
 
 ## Convenções
-- Ao adicionar uma nova obra em `src/data/books.ts`, manter ordem cronológica (`yearSort`), usar slug único em `id` e adicionar a capa correspondente em `public/covers/<id>.jpg`.
-- Escopo atual: foco apenas no catálogo literário (datas, capas, sinopses, tags). Curadoria de traduções/edições em português ficará para etapa posterior.
+- Ao adicionar uma nova obra em `src/data/books.ts`, manter ordem cronológica (`yearSort`), usar slug único em `id`, inicializar `knownEditions: []` e `buyLinks: []`, e adicionar a capa correspondente em `public/covers/<id>.jpg`.
+- Ao preencher `knownEditions` ou `buyLinks` para peças de teatro, sempre listar em `includedWorks` quais peças cada edição/link contém.

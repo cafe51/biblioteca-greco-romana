@@ -1,18 +1,46 @@
 "use client";
 
-import { useState } from "react";
-import { Check, ChevronDown, Star, BookOpen, ScrollText } from "lucide-react";
-import type { Book } from "@/data/books";
+import { useEffect, useState } from "react";
+import {
+  Check,
+  ChevronDown,
+  Star,
+  BookOpen,
+  ScrollText,
+  Library,
+  ShoppingBag,
+  ExternalLink,
+  X,
+} from "lucide-react";
+import type { Book, PortugueseVariant } from "@/data/books";
+import { formatBrl, formatBrlInput, parseBrlInput } from "@/lib/currency";
 
 interface BookCardProps {
   book: Book;
   isOwned: boolean;
   isPriority: boolean;
   note: string;
+  price: number | null;
   isLcpCandidate?: boolean;
   onToggleOwned: (id: string) => void;
   onTogglePriority: (id: string) => void;
   onNoteChange: (id: string, value: string) => void;
+  onPriceChange: (id: string, value: number | null) => void;
+}
+
+function VariantBadge({ variant }: { variant: PortugueseVariant }) {
+  const isPtBr = variant === "PT-BR";
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center rounded px-1.5 py-0.5 font-sans text-[10px] font-semibold tracking-[0.04em] border ${
+        isPtBr
+          ? "border-[#D4E2D7] bg-[#EDF3EE] text-[#3E5C45]"
+          : "border-[#CBD6E2] bg-[#EEF2F6] text-[#364F6B]"
+      }`}
+    >
+      {variant}
+    </span>
+  );
 }
 
 export default function BookCard({
@@ -20,12 +48,57 @@ export default function BookCard({
   isOwned,
   isPriority,
   note,
+  price,
   isLcpCandidate = false,
   onToggleOwned,
   onTogglePriority,
   onNoteChange,
+  onPriceChange,
 }: BookCardProps) {
   const [imgError, setImgError] = useState(false);
+  const [priceDraft, setPriceDraft] = useState<string>(
+    price !== null && price > 0 ? formatBrlInput(price) : ""
+  );
+
+  // Sync draft only when external value diverges from what the draft parses to
+  // (avoids overwriting in-progress decimal typing like "89,").
+  useEffect(() => {
+    const parsedDraft = parseBrlInput(priceDraft);
+    const normalizedExternal = price !== null && price > 0 ? price : null;
+    if (parsedDraft !== normalizedExternal) {
+      setPriceDraft(normalizedExternal !== null ? formatBrlInput(normalizedExternal) : "");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [price]);
+
+  const handlePriceDraftChange = (raw: string) => {
+    setPriceDraft(raw);
+    const parsed = parseBrlInput(raw);
+    if (raw.trim() === "") {
+      onPriceChange(book.id, null);
+    } else if (parsed !== null) {
+      onPriceChange(book.id, parsed);
+    }
+  };
+
+  const handlePriceBlur = () => {
+    const parsed = parseBrlInput(priceDraft);
+    if (parsed !== null) {
+      setPriceDraft(formatBrlInput(parsed));
+      onPriceChange(book.id, parsed);
+    } else {
+      setPriceDraft("");
+      onPriceChange(book.id, null);
+    }
+  };
+
+  const handleClearPrice = () => {
+    setPriceDraft("");
+    onPriceChange(book.id, null);
+  };
+
+  const hasIncludedWorks = Boolean(book.includedWorks && book.includedWorks.length > 0);
+  const hasPrice = price !== null && price > 0;
 
   return (
     <details
@@ -97,6 +170,14 @@ export default function BookCard({
               >
                 <Star className="h-2.5 w-2.5 fill-[#9E3F2E]" />
                 Prioridade
+              </span>
+            )}
+            {hasPrice && (
+              <span
+                className="inline-flex items-center rounded-full border border-[#DDD3C3] bg-[#F4EFE5] px-2 py-0.5 font-sans text-[10.5px] font-semibold text-[#3A342D] tabular-nums"
+                title="Estimativa manual de preço"
+              >
+                {formatBrl(price)}
               </span>
             )}
           </div>
@@ -274,6 +355,48 @@ export default function BookCard({
 
               <div className="pt-1">
                 <label
+                  htmlFor={`price-${book.id}`}
+                  className="mb-1 block font-sans text-[10px] font-semibold tracking-[0.1em] uppercase text-[#857B6E]"
+                >
+                  Preço estimado (R$)
+                </label>
+                <div className="relative">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 font-sans text-[12px] font-medium text-[#857B6E]"
+                  >
+                    R$
+                  </span>
+                  <input
+                    id={`price-${book.id}`}
+                    type="text"
+                    inputMode="decimal"
+                    value={priceDraft}
+                    onChange={(e) => handlePriceDraftChange(e.target.value)}
+                    onBlur={handlePriceBlur}
+                    placeholder="0,00"
+                    className="focus-editorial w-full rounded-md border border-[#E6DFD3] bg-[#FFFDF9] py-1.5 pl-8 pr-7 font-sans text-[12.5px] text-[#1E1B18] tabular-nums placeholder:text-[#A49A8C] focus:border-[#9E3F2E]"
+                  />
+                  {priceDraft && (
+                    <button
+                      type="button"
+                      onClick={handleClearPrice}
+                      aria-label="Limpar preço estimado"
+                      className="focus-editorial absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#857B6E] hover:text-[#1E1B18] cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+                <p className="mt-1 font-sans text-[10.5px] leading-[1.35] text-[#857B6E]">
+                  {hasIncludedWorks
+                    ? "Estimativa total para adquirir todas as peças/obras deste card."
+                    : "Estimativa manual para o seu planejamento de orçamento."}
+                </p>
+              </div>
+
+              <div className="pt-1">
+                <label
                   htmlFor={`note-${book.id}`}
                   className="mb-1 block font-sans text-[10px] font-semibold tracking-[0.1em] uppercase text-[#857B6E]"
                 >
@@ -289,6 +412,151 @@ export default function BookCard({
                 />
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Editions & Buy links sections */}
+        <div className="mt-6 grid grid-cols-1 gap-4 border-t border-[#EFE8DC] pt-5 md:grid-cols-2">
+          {/* Section 1: Known editions (including older/out-of-print) */}
+          <div className="space-y-2.5">
+            <div>
+              <h3 className="flex items-center gap-1.5 font-sans text-[11px] font-semibold tracking-[0.1em] uppercase text-[#5B5349]">
+                <Library className="h-3.5 w-3.5 text-[#9E3F2E]" />
+                <span>Edições conhecidas em português</span>
+                {book.knownEditions.length > 0 && (
+                  <span className="rounded-full bg-[#EFE9DD] px-1.5 py-[1px] text-[10px] font-semibold text-[#6B6257] tabular-nums">
+                    {book.knownEditions.length}
+                  </span>
+                )}
+              </h3>
+              <p className="mt-0.5 font-sans text-[11px] leading-[1.4] text-[#857B6E]">
+                Inclui edições antigas ou esgotadas para busca em sebos e marketplaces.
+              </p>
+            </div>
+
+            {book.knownEditions.length === 0 ? (
+              <div className="rounded-md border border-dashed border-[#DDD3C3] bg-[#FFFDF9]/70 px-3.5 py-3.5 font-serif text-[13.5px] italic text-[#857B6E]">
+                Nenhuma edição catalogada ainda. Será preenchido conforme pesquisarmos
+                cada obra.
+              </div>
+            ) : (
+              <ul className="space-y-2">
+                {book.knownEditions.map((edition, idx) => (
+                  <li
+                    key={`${edition.publisher}-${edition.year}-${edition.title}-${idx}`}
+                    className="rounded-md border border-[#E6DFD3] bg-[#FFFDF9] px-3.5 py-3"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <span className="font-serif text-[14.5px] font-medium leading-snug text-[#1E1B18]">
+                        {edition.title}
+                      </span>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <VariantBadge variant={edition.variant} />
+                        <span className="font-sans text-[11px] font-medium text-[#857B6E] tabular-nums">
+                          {edition.year}
+                        </span>
+                      </div>
+                    </div>
+                    <p className="mt-1 font-sans text-[11.5px] text-[#5B5349]">
+                      {edition.publisher}
+                      {edition.translator ? ` · Trad.: ${edition.translator}` : ""}
+                    </p>
+                    {edition.notes && (
+                      <p className="mt-1 font-sans text-[11px] italic text-[#857B6E]">
+                        {edition.notes}
+                      </p>
+                    )}
+                    {edition.includedWorks && edition.includedWorks.length > 0 && (
+                      <div className="mt-2 border-t border-[#F0EAE0] pt-2">
+                        <p className="mb-1 font-sans text-[10px] font-semibold tracking-[0.06em] uppercase text-[#857B6E]">
+                          Contém:
+                        </p>
+                        <div className="flex flex-wrap gap-1">
+                          {edition.includedWorks.map((work) => (
+                            <span
+                              key={work}
+                              className="rounded border border-[#E6DFD3] bg-[#F7F4EE] px-1.5 py-0.5 font-sans text-[10.5px] text-[#4E463D]"
+                            >
+                              {work}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          {/* Section 2: Where to buy (new condition) */}
+          <div className="space-y-2.5">
+            <div>
+              <h3 className="flex items-center gap-1.5 font-sans text-[11px] font-semibold tracking-[0.1em] uppercase text-[#5B5349]">
+                <ShoppingBag className="h-3.5 w-3.5 text-[#3E5C45]" />
+                <span>Onde comprar (novos)</span>
+                {book.buyLinks.length > 0 && (
+                  <span className="rounded-full bg-[#EFE9DD] px-1.5 py-[1px] text-[10px] font-semibold text-[#6B6257] tabular-nums">
+                    {book.buyLinks.length}
+                  </span>
+                )}
+              </h3>
+              <p className="mt-0.5 font-sans text-[11px] leading-[1.4] text-[#857B6E]">
+                Links de exemplares novos em livrarias, marketplaces ou site da editora.
+              </p>
+            </div>
+
+            {book.buyLinks.length === 0 ? (
+              <div className="rounded-md border border-dashed border-[#DDD3C3] bg-[#FFFDF9]/70 px-3.5 py-3.5 font-serif text-[13.5px] italic text-[#857B6E]">
+                Nenhum link de compra (novo) adicionado ainda.
+              </div>
+            ) : (
+              <ul className="space-y-2">
+                {book.buyLinks.map((link, idx) => (
+                  <li key={`${link.store}-${link.url}-${idx}`}>
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="focus-editorial group/link block rounded-md border border-[#E6DFD3] bg-[#FFFDF9] px-3.5 py-3 transition-colors hover:border-[#CBBFA9] hover:bg-[#FCF9F3]"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 font-sans text-[12px] font-semibold text-[#1E1B18] group-hover/link:text-[#9E3F2E]">
+                          {link.store}
+                          <ExternalLink className="h-3 w-3 text-[#857B6E] group-hover/link:text-[#9E3F2E]" />
+                        </span>
+                        <VariantBadge variant={link.variant} />
+                      </div>
+                      <p className="mt-1 font-serif text-[13.5px] leading-snug text-[#4E463D]">
+                        {link.editionTitle}
+                      </p>
+                      {link.notes && (
+                        <p className="mt-1 font-sans text-[11px] italic text-[#857B6E]">
+                          {link.notes}
+                        </p>
+                      )}
+                      {link.includedWorks && link.includedWorks.length > 0 && (
+                        <div className="mt-2 border-t border-[#F0EAE0] pt-2">
+                          <p className="mb-1 font-sans text-[10px] font-semibold tracking-[0.06em] uppercase text-[#857B6E]">
+                            Peças/obras nesta edição:
+                          </p>
+                          <div className="flex flex-wrap gap-1">
+                            {link.includedWorks.map((work) => (
+                              <span
+                                key={work}
+                                className="rounded border border-[#E6DFD3] bg-[#F7F4EE] px-1.5 py-0.5 font-sans text-[10.5px] text-[#4E463D]"
+                              >
+                                {work}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
       </div>

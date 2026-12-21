@@ -21,6 +21,7 @@ import {
   type Language,
   type Period,
 } from "@/data/books";
+import { formatBrl } from "@/lib/currency";
 import BookCard from "./BookCard";
 
 type StatusFilter = "missing" | "owned" | "all";
@@ -29,6 +30,7 @@ interface StoredState {
   ownedIds: string[];
   priorityIds: string[];
   notes: Record<string, string>;
+  prices: Record<string, number>;
 }
 
 const STORAGE_KEY = "biblioteca-greco-romana-v1";
@@ -107,6 +109,7 @@ function buildDefaultState(books: Book[]): StoredState {
     ownedIds: books.filter((b) => b.ownedDefault).map((b) => b.id),
     priorityIds: ["tebaida-estacio"],
     notes,
+    prices: {},
   };
 }
 
@@ -124,6 +127,7 @@ export default function CatalogClient({ books }: CatalogClientProps) {
   const [ownedIds, setOwnedIds] = useState<string[]>(defaultState.ownedIds);
   const [priorityIds, setPriorityIds] = useState<string[]>(defaultState.priorityIds);
   const [notes, setNotes] = useState<Record<string, string>>(defaultState.notes);
+  const [prices, setPrices] = useState<Record<string, number>>(defaultState.prices);
   const [hydrated, setHydrated] = useState(false);
 
   // Filters
@@ -151,6 +155,15 @@ export default function CatalogClient({ books }: CatalogClientProps) {
         if (parsed.notes && typeof parsed.notes === "object") {
           setNotes(parsed.notes);
         }
+        if (parsed.prices && typeof parsed.prices === "object") {
+          const cleanPrices: Record<string, number> = {};
+          for (const [k, v] of Object.entries(parsed.prices)) {
+            if (typeof v === "number" && Number.isFinite(v) && v > 0) {
+              cleanPrices[k] = Math.round(v * 100) / 100;
+            }
+          }
+          setPrices(cleanPrices);
+        }
       }
     } catch {
       // Ignore malformed storage and keep defaults
@@ -163,12 +176,12 @@ export default function CatalogClient({ books }: CatalogClientProps) {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      const payload: StoredState = { ownedIds, priorityIds, notes };
+      const payload: StoredState = { ownedIds, priorityIds, notes, prices };
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // Ignore storage quota errors
     }
-  }, [hydrated, ownedIds, priorityIds, notes]);
+  }, [hydrated, ownedIds, priorityIds, notes, prices]);
 
   const ownedSet = useMemo(() => new Set(ownedIds), [ownedIds]);
   const prioritySet = useMemo(() => new Set(priorityIds), [priorityIds]);
@@ -196,6 +209,20 @@ export default function CatalogClient({ books }: CatalogClientProps) {
     setNotes((prev) => ({ ...prev, [id]: value }));
   };
 
+  const handlePriceChange = (id: string, value: number | null) => {
+    setPrices((prev) => {
+      if (value === null || !Number.isFinite(value) || value <= 0) {
+        if (!(id in prev)) return prev;
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      }
+      const rounded = Math.round(value * 100) / 100;
+      if (prev[id] === rounded) return prev;
+      return { ...prev, [id]: rounded };
+    });
+  };
+
   const handleToggleAll = () => {
     const container = listRef.current;
     if (!container) return;
@@ -216,7 +243,7 @@ export default function CatalogClient({ books }: CatalogClientProps) {
   };
 
   const handleExport = () => {
-    const payload: StoredState = { ownedIds, priorityIds, notes };
+    const payload: StoredState = { ownedIds, priorityIds, notes, prices };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json",
     });
@@ -254,6 +281,20 @@ export default function CatalogClient({ books }: CatalogClientProps) {
           }
           setNotes(cleanNotes);
         }
+        if (parsed.prices && typeof parsed.prices === "object") {
+          const cleanPrices: Record<string, number> = {};
+          for (const [k, v] of Object.entries(parsed.prices)) {
+            if (
+              validIds.has(k) &&
+              typeof v === "number" &&
+              Number.isFinite(v) &&
+              v > 0
+            ) {
+              cleanPrices[k] = Math.round(v * 100) / 100;
+            }
+          }
+          setPrices(cleanPrices);
+        }
         showToast("Coleção importada com sucesso.");
       } catch {
         showToast("Arquivo JSON inválido.");
@@ -277,6 +318,28 @@ export default function CatalogClient({ books }: CatalogClientProps) {
     periodFilter !== "all" ||
     onlyPriority;
 
+  // Budget calculations (always grounded on valid book IDs)
+  const { totalBudget, pricedCount, missingBudget } = useMemo(() => {
+    let total = 0;
+    let count = 0;
+    let missing = 0;
+    for (const book of orderedBooks) {
+      const value = prices[book.id];
+      if (typeof value === "number" && Number.isFinite(value) && value > 0) {
+        total += value;
+        count += 1;
+        if (!ownedSet.has(book.id)) {
+          missing += value;
+        }
+      }
+    }
+    return {
+      totalBudget: Math.round(total * 100) / 100,
+      pricedCount: count,
+      missingBudget: Math.round(missing * 100) / 100,
+    };
+  }, [orderedBooks, prices, ownedSet]);
+
   // Filtered chronological list
   const filteredBooks = useMemo(() => {
     const q = normalizeText(searchQuery.trim());
@@ -290,6 +353,22 @@ export default function CatalogClient({ books }: CatalogClientProps) {
       if (onlyPriority && !prioritySet.has(b.id)) return false;
 
       if (q) {
+        const editionTokens = b.knownEditions.flatMap((ed) => [
+          ed.title,
+          ed.publisher,
+          ed.year,
+          ed.variant,
+          ed.translator ?? "",
+          ed.notes ?? "",
+          ...(ed.includedWorks ?? []),
+        ]);
+        const linkTokens = b.buyLinks.flatMap((link) => [
+          link.store,
+          link.editionTitle,
+          link.variant,
+          link.notes ?? "",
+          ...(link.includedWorks ?? []),
+        ]);
         const haystack = normalizeText(
           [
             b.title,
@@ -303,6 +382,8 @@ export default function CatalogClient({ books }: CatalogClientProps) {
             b.period,
             ...b.tags,
             ...(b.includedWorks ?? []),
+            ...editionTokens,
+            ...linkTokens,
           ].join(" ")
         );
         if (!haystack.includes(q)) return false;
@@ -321,6 +402,17 @@ export default function CatalogClient({ books }: CatalogClientProps) {
     periodFilter,
     onlyPriority,
   ]);
+
+  const filteredBudget = useMemo(() => {
+    let sum = 0;
+    for (const book of filteredBooks) {
+      const value = prices[book.id];
+      if (typeof value === "number" && Number.isFinite(value) && value > 0) {
+        sum += value;
+      }
+    }
+    return Math.round(sum * 100) / 100;
+  }, [filteredBooks, prices]);
 
   // Keep Expand/Collapse All button synced when filtered list changes or user toggles individual <details>
   useEffect(() => {
@@ -366,7 +458,7 @@ export default function CatalogClient({ books }: CatalogClientProps) {
 
       {/* Header */}
       <header className="mx-auto max-w-[960px] px-4 pb-8 pt-10 sm:px-6 sm:pt-14">
-        <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
+        <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
           <div>
             <p className="mb-2.5 flex items-center gap-2 font-sans text-[11px] font-semibold tracking-[0.16em] uppercase text-[#9E3F2E]">
               <BookMarked className="h-3.5 w-3.5" strokeWidth={1.8} />
@@ -375,34 +467,56 @@ export default function CatalogClient({ books }: CatalogClientProps) {
             <h1 className="font-display text-[40px] leading-[1.05] font-semibold tracking-[-0.02em] text-[#1E1B18] sm:text-[52px]">
               Biblioteca de Ficção Clássica
             </h1>
-            <p className="mt-3 max-w-[600px] font-serif text-[16.5px] leading-[1.6] text-[#5B5349]">
+            <p className="mt-3 max-w-[520px] font-serif text-[16.5px] leading-[1.6] text-[#5B5349]">
               Mapa pessoal das obras ficcionais gregas e latinas — epopeias, romances,
               teatro, epílios, fábulas e mitografia — de Homero (c. 750 a.C.) a Coluto
               (c. 500 d.C.).
             </p>
           </div>
 
-          {/* Minimalist collection progress */}
-          <div className="w-full shrink-0 rounded-lg border border-[#E6DFD3] bg-[#FFFDF9] px-4 py-3 sm:w-[230px]">
-            <div className="flex items-baseline justify-between font-sans">
-              <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#857B6E]">
-                Progresso
-              </span>
-              <span className="text-[15px] font-semibold text-[#1E1B18] tabular-nums">
-                {progressPct}%
-              </span>
+          {/* Minimalist collection progress & budget */}
+          <div className="grid w-full shrink-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:w-[440px]">
+            <div className="rounded-lg border border-[#E6DFD3] bg-[#FFFDF9] px-4 py-3">
+              <div className="flex items-baseline justify-between font-sans">
+                <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#857B6E]">
+                  Progresso
+                </span>
+                <span className="text-[15px] font-semibold text-[#1E1B18] tabular-nums">
+                  {progressPct}%
+                </span>
+              </div>
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#ECE5D8]">
+                <div
+                  className="h-full rounded-full bg-[#3E5C45] transition-all duration-500"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+              <p className="mt-2 font-sans text-[11.5px] text-[#5B5349] tabular-nums">
+                <span className="font-medium text-[#3E5C45]">{ownedCount} na estante</span>
+                {" · "}
+                <span className="font-medium text-[#9A6B2F]">{missingCount} faltantes</span>
+              </p>
             </div>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#ECE5D8]">
-              <div
-                className="h-full rounded-full bg-[#3E5C45] transition-all duration-500"
-                style={{ width: `${progressPct}%` }}
-              />
+
+            <div className="flex flex-col justify-between rounded-lg border border-[#E6DFD3] bg-[#FFFDF9] px-4 py-3">
+              <span className="font-sans text-[11px] font-semibold tracking-[0.08em] uppercase text-[#857B6E]">
+                Orçamento Total
+              </span>
+              <p className="mt-1 font-display text-[26px] leading-none font-semibold text-[#1E1B18] tabular-nums">
+                {formatBrl(totalBudget)}
+              </p>
+              <p className="mt-2 font-sans text-[11.5px] text-[#5B5349] tabular-nums">
+                {pricedCount} {pricedCount === 1 ? "obra precificada" : "obras precificadas"}
+                {pricedCount > 0 && missingBudget !== totalBudget && (
+                  <>
+                    {" · "}
+                    <span className="text-[#9A6B2F]">
+                      Faltantes: {formatBrl(missingBudget)}
+                    </span>
+                  </>
+                )}
+              </p>
             </div>
-            <p className="mt-2 font-sans text-[11.5px] text-[#5B5349] tabular-nums">
-              <span className="font-medium text-[#3E5C45]">{ownedCount} na estante</span>
-              {" · "}
-              <span className="font-medium text-[#9A6B2F]">{missingCount} faltantes</span>
-            </p>
           </div>
         </div>
 
@@ -567,6 +681,14 @@ export default function CatalogClient({ books }: CatalogClientProps) {
             <span className="text-[#857B6E]">
               Ordem cronológica (mais antigo &rarr; mais novo)
             </span>
+            {filteredBudget > 0 && filteredBudget !== totalBudget && (
+              <>
+                <span className="mx-2 text-[#CBBFA9]">&bull;</span>
+                <span className="font-medium text-[#5B5349] tabular-nums">
+                  Subtotal filtrado: {formatBrl(filteredBudget)}
+                </span>
+              </>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -672,10 +794,12 @@ export default function CatalogClient({ books }: CatalogClientProps) {
                         isOwned={ownedSet.has(book.id)}
                         isPriority={prioritySet.has(book.id)}
                         note={notes[book.id] ?? ""}
+                        price={prices[book.id] ?? null}
                         isLcpCandidate={isLcpCandidate}
                         onToggleOwned={toggleOwned}
                         onTogglePriority={togglePriority}
                         onNoteChange={handleNoteChange}
+                        onPriceChange={handlePriceChange}
                       />
                     );
                   })}
