@@ -2333,7 +2333,17 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Fecha circularmente a linha do tempo: volta ao prólogo da Guerra de Troia quase treze séculos depois de Homero.",
     tags: ["Ciclo Troiano", "Epílio", "Crepúsculo Épico"],
-    knownEditions: [],
+    knownEditions: [
+      {
+        title: "Colutos: O Rapto de Helena",
+        publisher: "Editora Ideia / Editora Universitária da UFPB",
+        year: "2005",
+        variant: "PT-BR",
+        translator: "Fabrício Possebon",
+        notes:
+          "Coleção Ambiente, vol. 4 · Org. Milton Marques Júnior, Fabrício Possebon e Alcione Lucena de Albuquerque · ISBN 978-85-7539-215-7 · 102 p. (esgotada / sebos).",
+      },
+    ],
     buyLinks: [],
   },
 ];
