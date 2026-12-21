@@ -2113,8 +2113,44 @@ export const BOOKS: Book[] = [
     collectionNote:
       "O complemento narrativo mais direto para quem já tem Homero na estante — a verdadeira 'sequência' épica da Ilíada.",
     tags: ["Ciclo Troiano", "Continuação da Ilíada", "Guerra"],
-    knownEditions: [],
-    buyLinks: [],
+    knownEditions: [
+      {
+        title: "Posthomerica (Loeb Classical Library nº 19)",
+        publisher: "Harvard University Press",
+        year: "2018",
+        variant: "EN",
+        translator: "Neil Hopkinson",
+        notes:
+          "Capa dura bilíngue (grego/inglês) em prosa moderna · ISBN 978-0-674-99716-5 · 768 p. · Nova tradução que substituiu a edição arcaica de 1913 de A. S. Way.",
+      },
+      {
+        title: "The Trojan Epic: Posthomerica",
+        publisher: "Johns Hopkins University Press",
+        year: "2007",
+        variant: "EN",
+        translator: "Alan James",
+        notes:
+          "Brochura anotada (1ª ed. capa dura 2004) · Tradução em verso moderno com introdução e notas · ISBN 978-0-8018-8635-5 · 408 p.",
+      },
+    ],
+    buyLinks: [
+      {
+        store: "Amazon Brasil",
+        editionTitle: "Posthomerica — Loeb Classical Library nº 19 (Harvard, 2018)",
+        url: "https://www.amazon.com.br/dp/0674997166",
+        variant: "EN",
+        notes:
+          "Amazon Global (impostos inclusos) · Capa dura bilíngue (prosa moderna) · Trad. Neil Hopkinson",
+      },
+      {
+        store: "Amazon Brasil",
+        editionTitle: "The Trojan Epic: Posthomerica (Johns Hopkins, 2007)",
+        url: "https://www.amazon.com.br/dp/080188635X",
+        variant: "EN",
+        notes:
+          "Amazon Global (impostos inclusos) · Brochura anotada (em verso) · Trad. Alan James",
+      },
+    ],
   },
   {
     id: "tomada-de-troia-trifiodoro",
