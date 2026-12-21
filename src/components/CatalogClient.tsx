@@ -31,6 +31,7 @@ interface StoredState {
   priorityIds: string[];
   notes: Record<string, string>;
   prices: Record<string, number>;
+  ownedWorks: Record<string, string[]>;
 }
 
 const STORAGE_KEY = "biblioteca-greco-romana-v1";
@@ -98,19 +99,86 @@ function getTimelineSection(
   }
 }
 
+function isTheaterBook(book: Book): boolean {
+  return (
+    book.genre === "Teatro" &&
+    Array.isArray(book.includedWorks) &&
+    book.includedWorks.length > 0
+  );
+}
+
 function buildDefaultState(books: Book[]): StoredState {
   const notes: Record<string, string> = {};
+  const ownedWorks: Record<string, string[]> = {};
+  const ownedIds: string[] = [];
+
   for (const b of books) {
     if (b.defaultNote) {
       notes[b.id] = b.defaultNote;
     }
+    if (b.ownedDefault) {
+      ownedIds.push(b.id);
+      if (isTheaterBook(b) && b.includedWorks) {
+        ownedWorks[b.id] = [...b.includedWorks];
+      }
+    }
   }
   return {
-    ownedIds: books.filter((b) => b.ownedDefault).map((b) => b.id),
+    ownedIds,
     priorityIds: ["tebaida-estacio"],
     notes,
     prices: {},
+    ownedWorks,
   };
+}
+
+function sanitizeOwnedWorks(
+  rawOwnedWorks: unknown,
+  ownedIds: string[],
+  booksById: Map<string, Book>
+): { ownedWorks: Record<string, string[]>; ownedIds: string[] } {
+  const ownedSet = new Set(ownedIds);
+  const cleanWorks: Record<string, string[]> = {};
+  const hasRawObject =
+    rawOwnedWorks !== null &&
+    typeof rawOwnedWorks === "object" &&
+    !Array.isArray(rawOwnedWorks);
+
+  for (const [bookId, book] of booksById.entries()) {
+    if (!isTheaterBook(book) || !book.includedWorks) continue;
+
+    if (hasRawObject && Object.prototype.hasOwnProperty.call(rawOwnedWorks, bookId)) {
+      const candidate = (rawOwnedWorks as Record<string, unknown>)[bookId];
+      if (Array.isArray(candidate)) {
+        const validWorks = new Set(book.includedWorks);
+        const deduped = Array.from(
+          new Set(
+            candidate.filter(
+              (w): w is string => typeof w === "string" && validWorks.has(w)
+            )
+          )
+        );
+        if (deduped.length > 0) {
+          cleanWorks[bookId] = deduped;
+        }
+        // Keep card owned state strictly synced with checked plays
+        if (deduped.length === book.includedWorks.length) {
+          ownedSet.add(bookId);
+        } else {
+          ownedSet.delete(bookId);
+        }
+        continue;
+      }
+    }
+
+    // Backward compatibility: if no ownedWorks entry exists yet and the card is owned,
+    // mark all plays as owned automatically.
+    if (ownedSet.has(bookId)) {
+      cleanWorks[bookId] = [...book.includedWorks];
+    }
+  }
+
+  return { ownedWorks: cleanWorks, ownedIds: Array.from(ownedSet) };
 }
 
 interface CatalogClientProps {
@@ -128,7 +196,15 @@ export default function CatalogClient({ books }: CatalogClientProps) {
   const [priorityIds, setPriorityIds] = useState<string[]>(defaultState.priorityIds);
   const [notes, setNotes] = useState<Record<string, string>>(defaultState.notes);
   const [prices, setPrices] = useState<Record<string, number>>(defaultState.prices);
+  const [ownedWorks, setOwnedWorks] = useState<Record<string, string[]>>(
+    defaultState.ownedWorks
+  );
   const [hydrated, setHydrated] = useState(false);
+
+  const booksById = useMemo(
+    () => new Map(orderedBooks.map((b) => [b.id, b])),
+    [orderedBooks]
+  );
 
   // Filters
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("missing");
@@ -150,15 +226,25 @@ export default function CatalogClient({ books }: CatalogClientProps) {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<StoredState>;
-        if (Array.isArray(parsed.ownedIds)) setOwnedIds(parsed.ownedIds);
-        if (Array.isArray(parsed.priorityIds)) setPriorityIds(parsed.priorityIds);
+        const baseOwnedIds = Array.isArray(parsed.ownedIds)
+          ? parsed.ownedIds.filter((id): id is string => typeof id === "string" && booksById.has(id))
+          : defaultState.ownedIds;
+        const synced = sanitizeOwnedWorks(parsed.ownedWorks, baseOwnedIds, booksById);
+        setOwnedIds(synced.ownedIds);
+        setOwnedWorks(synced.ownedWorks);
+
+        if (Array.isArray(parsed.priorityIds)) {
+          setPriorityIds(
+            parsed.priorityIds.filter((id): id is string => typeof id === "string" && booksById.has(id))
+          );
+        }
         if (parsed.notes && typeof parsed.notes === "object") {
           setNotes(parsed.notes);
         }
         if (parsed.prices && typeof parsed.prices === "object") {
           const cleanPrices: Record<string, number> = {};
           for (const [k, v] of Object.entries(parsed.prices)) {
-            if (typeof v === "number" && Number.isFinite(v) && v > 0) {
+            if (booksById.has(k) && typeof v === "number" && Number.isFinite(v) && v > 0) {
               cleanPrices[k] = Math.round(v * 100) / 100;
             }
           }
@@ -170,18 +256,24 @@ export default function CatalogClient({ books }: CatalogClientProps) {
     } finally {
       setHydrated(true);
     }
-  }, []);
+  }, [booksById, defaultState.ownedIds]);
 
   // Persist changes to localStorage
   useEffect(() => {
     if (!hydrated) return;
     try {
-      const payload: StoredState = { ownedIds, priorityIds, notes, prices };
+      const payload: StoredState = {
+        ownedIds,
+        priorityIds,
+        notes,
+        prices,
+        ownedWorks,
+      };
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // Ignore storage quota errors
     }
-  }, [hydrated, ownedIds, priorityIds, notes, prices]);
+  }, [hydrated, ownedIds, priorityIds, notes, prices, ownedWorks]);
 
   const ownedSet = useMemo(() => new Set(ownedIds), [ownedIds]);
   const prioritySet = useMemo(() => new Set(priorityIds), [priorityIds]);
@@ -194,9 +286,63 @@ export default function CatalogClient({ books }: CatalogClientProps) {
   };
 
   const toggleOwned = (id: string) => {
-    setOwnedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+    const book = booksById.get(id);
+    const willBeOwned = !ownedSet.has(id);
+
+    setOwnedIds((prev) => {
+      if (willBeOwned) {
+        return prev.includes(id) ? prev : [...prev, id];
+      }
+      return prev.filter((item) => item !== id);
+    });
+
+    if (book && isTheaterBook(book) && book.includedWorks) {
+      setOwnedWorks((prev) => {
+        if (willBeOwned) {
+          return { ...prev, [id]: [...book.includedWorks!] };
+        }
+        if (!(id in prev)) return prev;
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+    }
+  };
+
+  const toggleWorkOwned = (bookId: string, work: string) => {
+    const book = booksById.get(bookId);
+    if (!book || !isTheaterBook(book) || !book.includedWorks) return;
+
+    const currentWorks = ownedWorks[bookId] ?? [];
+    const exists = currentWorks.includes(work);
+    const updatedWorks = exists
+      ? currentWorks.filter((item) => item !== work)
+      : [...currentWorks, work];
+    const allSelected = updatedWorks.length === book.includedWorks.length;
+    const wasOwned = ownedSet.has(bookId);
+
+    setOwnedWorks((prev) => {
+      if (updatedWorks.length === 0) {
+        if (!(bookId in prev)) return prev;
+        const next = { ...prev };
+        delete next[bookId];
+        return next;
+      }
+      return { ...prev, [bookId]: updatedWorks };
+    });
+
+    setOwnedIds((prev) => {
+      if (allSelected) {
+        return prev.includes(bookId) ? prev : [...prev, bookId];
+      }
+      return prev.filter((item) => item !== bookId);
+    });
+
+    if (!wasOwned && allSelected) {
+      showToast(`Todas as peças de ${book.author} marcadas — movido para Na estante.`);
+    } else if (wasOwned && !allSelected) {
+      showToast(`Peça desmarcada em ${book.author} — movido para Faltantes.`);
+    }
   };
 
   const togglePriority = (id: string) => {
@@ -243,7 +389,13 @@ export default function CatalogClient({ books }: CatalogClientProps) {
   };
 
   const handleExport = () => {
-    const payload: StoredState = { ownedIds, priorityIds, notes, prices };
+    const payload: StoredState = {
+      ownedIds,
+      priorityIds,
+      notes,
+      prices,
+      ownedWorks,
+    };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json",
     });
@@ -266,9 +418,14 @@ export default function CatalogClient({ books }: CatalogClientProps) {
       try {
         const parsed = JSON.parse(String(reader.result)) as Partial<StoredState>;
         const validIds = new Set(books.map((b) => b.id));
-        if (Array.isArray(parsed.ownedIds)) {
-          setOwnedIds(parsed.ownedIds.filter((id) => validIds.has(id)));
-        }
+        const baseOwnedIds = Array.isArray(parsed.ownedIds)
+          ? parsed.ownedIds.filter(
+              (id): id is string => typeof id === "string" && validIds.has(id)
+            )
+          : ownedIds;
+        const synced = sanitizeOwnedWorks(parsed.ownedWorks, baseOwnedIds, booksById);
+        setOwnedIds(synced.ownedIds);
+        setOwnedWorks(synced.ownedWorks);
         if (Array.isArray(parsed.priorityIds)) {
           setPriorityIds(parsed.priorityIds.filter((id) => validIds.has(id)));
         }
@@ -795,8 +952,10 @@ export default function CatalogClient({ books }: CatalogClientProps) {
                         isPriority={prioritySet.has(book.id)}
                         note={notes[book.id] ?? ""}
                         price={prices[book.id] ?? null}
+                        ownedWorks={ownedWorks[book.id] ?? []}
                         isLcpCandidate={isLcpCandidate}
                         onToggleOwned={toggleOwned}
+                        onToggleWorkOwned={toggleWorkOwned}
                         onTogglePriority={togglePriority}
                         onNoteChange={handleNoteChange}
                         onPriceChange={handlePriceChange}

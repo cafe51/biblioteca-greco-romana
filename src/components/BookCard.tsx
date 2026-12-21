@@ -21,8 +21,10 @@ interface BookCardProps {
   isPriority: boolean;
   note: string;
   price: number | null;
+  ownedWorks: string[];
   isLcpCandidate?: boolean;
   onToggleOwned: (id: string) => void;
+  onToggleWorkOwned: (bookId: string, work: string) => void;
   onTogglePriority: (id: string) => void;
   onNoteChange: (id: string, value: string) => void;
   onPriceChange: (id: string, value: number | null) => void;
@@ -49,8 +51,10 @@ export default function BookCard({
   isPriority,
   note,
   price,
+  ownedWorks,
   isLcpCandidate = false,
   onToggleOwned,
+  onToggleWorkOwned,
   onTogglePriority,
   onNoteChange,
   onPriceChange,
@@ -98,6 +102,12 @@ export default function BookCard({
   };
 
   const hasIncludedWorks = Boolean(book.includedWorks && book.includedWorks.length > 0);
+  const isTheaterWithWorks = book.genre === "Teatro" && hasIncludedWorks;
+  const totalWorksCount = book.includedWorks?.length ?? 0;
+  const ownedWorksSet = new Set(ownedWorks);
+  const ownedWorksCount = isTheaterWithWorks
+    ? (book.includedWorks ?? []).filter((w) => ownedWorksSet.has(w)).length
+    : 0;
   const hasPrice = price !== null && price > 0;
 
   return (
@@ -163,6 +173,20 @@ export default function BookCard({
                 "Faltante"
               )}
             </span>
+            {isTheaterWithWorks && (
+              <span
+                className={`inline-flex items-center rounded-full px-2 py-0.5 font-sans text-[10px] font-medium tabular-nums border ${
+                  ownedWorksCount === totalWorksCount
+                    ? "border-[#D4E2D7] bg-[#EDF3EE]/70 text-[#3E5C45]"
+                    : ownedWorksCount > 0
+                      ? "border-[#E3C1BA] bg-[#F7ECE9] text-[#9E3F2E]"
+                      : "border-[#E6DFD3] bg-[#F7F4EE] text-[#857B6E]"
+                }`}
+                title="Progresso individual das peças deste conjunto"
+              >
+                {ownedWorksCount}/{totalWorksCount} peças
+              </span>
+            )}
             {isPriority && (
               <span
                 className="inline-flex items-center gap-1 rounded-full bg-[#F7ECE9] px-2 py-0.5 font-sans text-[10px] font-medium text-[#9E3F2E]"
@@ -266,23 +290,79 @@ export default function BookCard({
 
             {book.includedWorks && book.includedWorks.length > 0 && (
               <div>
-                <p className="mb-2 font-sans text-[10px] font-semibold tracking-[0.12em] uppercase text-[#857B6E]">
-                  Principais obras incluídas neste conjunto
-                </p>
-                <ul className="grid gap-1.5 sm:grid-cols-2">
-                  {book.includedWorks.map((work) => (
-                    <li
-                      key={work}
-                      className="flex items-start gap-2 font-sans text-[12.5px] text-[#4E463D]"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-[#9E3F2E]"
-                      />
-                      <span>{work}</span>
-                    </li>
-                  ))}
-                </ul>
+                {isTheaterWithWorks ? (
+                  <>
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-sans text-[10px] font-semibold tracking-[0.12em] uppercase text-[#857B6E]">
+                        Peças deste conjunto
+                        <span className="ml-2 font-medium normal-case tracking-normal text-[#5B5349] tabular-nums">
+                          ({ownedWorksCount} de {totalWorksCount} na estante)
+                        </span>
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => onToggleOwned(book.id)}
+                        className="focus-editorial rounded px-1.5 py-0.5 font-sans text-[10.5px] font-medium text-[#9E3F2E] hover:bg-[#F7ECE9] cursor-pointer"
+                      >
+                        {ownedWorksCount === totalWorksCount
+                          ? "Desmarcar todas"
+                          : "Marcar todas"}
+                      </button>
+                    </div>
+                    <ul className="grid gap-1.5 sm:grid-cols-2">
+                      {book.includedWorks.map((work) => {
+                        const checked = ownedWorksSet.has(work);
+                        const checkboxId = `work-${book.id}-${work
+                          .toLowerCase()
+                          .normalize("NFD")
+                          .replace(/[\u0300-\u036f]/g, "")
+                          .replace(/[^a-z0-9]+/g, "-")
+                          .replace(/^-|-$/g, "")}`;
+                        return (
+                          <li key={work}>
+                            <label
+                              htmlFor={checkboxId}
+                              className={`focus-within:outline-2 focus-within:outline-[#9E3F2E] focus-within:outline-offset-1 flex cursor-pointer items-start gap-2 rounded-md border px-2.5 py-1.5 font-sans text-[12px] leading-snug transition-colors select-none ${
+                                checked
+                                  ? "border-[#D4E2D7] bg-[#EDF3EE] text-[#2F4835]"
+                                  : "border-[#E6DFD3] bg-[#FFFDF9] text-[#4E463D] hover:border-[#CBBFA9]"
+                              }`}
+                            >
+                              <input
+                                id={checkboxId}
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => onToggleWorkOwned(book.id, work)}
+                                className="mt-0.5 h-3.5 w-3.5 shrink-0 cursor-pointer accent-[#3E5C45]"
+                              />
+                              <span className={checked ? "font-medium" : ""}>{work}</span>
+                            </label>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </>
+                ) : (
+                  <>
+                    <p className="mb-2 font-sans text-[10px] font-semibold tracking-[0.12em] uppercase text-[#857B6E]">
+                      Principais obras incluídas neste conjunto
+                    </p>
+                    <ul className="grid gap-1.5 sm:grid-cols-2">
+                      {book.includedWorks.map((work) => (
+                        <li
+                          key={work}
+                          className="flex items-start gap-2 font-sans text-[12.5px] text-[#4E463D]"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-[#9E3F2E]"
+                          />
+                          <span>{work}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </div>
             )}
 

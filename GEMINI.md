@@ -11,8 +11,8 @@ Catálogo cronológico pessoal de literatura ficcional da Antiguidade Greco-Roma
 ## Estrutura Principal
 - `src/data/books.ts`: lista canônica de 53 obras (ordenada por `yearSort` crescente), gêneros, períodos, metadados literários e os campos `knownEditions` (edições em `PT-BR`/`PT-PT`, incluindo antigas/esgotadas) e `buyLinks` (links para exemplares novos, ambos suportando `includedWorks` para teatro).
 - `src/lib/currency.ts`: formatação e parsing de valores em BRL (`formatBrl`, `formatBrlInput`, `parseBrlInput`).
-- `src/components/CatalogClient.tsx`: filtros combináveis (status, busca sem acentos, idioma, gênero, período, prioridade), divisores cronológicos monotônicos, card de **Orçamento Total**, exportar/importar JSON e persistência em `localStorage` (`biblioteca-greco-romana-v1`, incluindo `prices`).
-- `src/components/BookCard.tsx`: cards horizontais minimalistas expansíveis (`<details>`/`<summary>`) com preço estimado manual, anotações e seções separadas de edições conhecidas e onde comprar.
+- `src/components/CatalogClient.tsx`: filtros combináveis (status, busca sem acentos, idioma, gênero, período, prioridade), divisores cronológicos monotônicos, card de **Orçamento Total**, exportar/importar JSON e persistência em `localStorage` (`biblioteca-greco-romana-v1`, incluindo `prices` e `ownedWorks` sincronizado com peças de teatro).
+- `src/components/BookCard.tsx`: cards horizontais minimalistas expansíveis (`<details>`/`<summary>`) com preço estimado manual, checkboxes individuais por peça nos cards de `Teatro`, anotações e seções separadas de edições conhecidas e onde comprar.
 - `public/covers/<id>.jpg`: capas reais locais de cada obra.
 - `scripts/fetch_covers.py`: script para baixar e validar capas (Open Library → Google Books → Wikimedia Commons).
 
