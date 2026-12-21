@@ -484,8 +484,36 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Modelo imediato das Bucólicas de Virgílio e da atmosfera pastoral que mais tarde floresce em Dáfnis e Cloé, de Longo.",
     tags: ["Pastoral", "Mimos Urbanos", "Alexandria"],
-    knownEditions: [],
-    buyLinks: [],
+    knownEditions: [
+      {
+        title: "Verdade, Contenda e Poesia nos Idílios de Teócrito",
+        publisher: "Editora Humanitas (FFLCH-USP)",
+        year: "2012",
+        variant: "PT-BR",
+        translator: "Érico Nogueira",
+        notes:
+          "Coleção Letras Clássicas · ISBN 978-85-7732-212-1 · 368 p. · Inclui estudo crítico e tradução em verso de todos os idílios hexamétricos autênticos (esgotada / sebos).",
+      },
+      {
+        title: "Poesia Grega: de Hesíodo a Teócrito",
+        publisher: "Quetzal Editores",
+        year: "2020",
+        variant: "PT-PT",
+        translator: "Frederico Lourenço",
+        notes:
+          "Jun/2020 · Capa dura, bilíngue (grego/português) · ISBN 978-989-722-476-8 · 360 p. · Antologia de poetas gregos com seleção dos principais idílios de Teócrito.",
+      },
+    ],
+    buyLinks: [
+      {
+        store: "Wook",
+        editionTitle: "Poesia Grega: de Hesíodo a Teócrito (Quetzal, jun/2020)",
+        url: "https://www.wook.pt/livro/poesia-grega-de-hesiodo-a-teocrito-frederico-lourenco/21401077",
+        variant: "PT-PT",
+        notes:
+          "Capa dura bilíngue · Entrega no Brasil · Trad. Frederico Lourenço",
+      },
+    ],
   },
   {
     id: "alexandra-licofron",
