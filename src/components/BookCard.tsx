@@ -12,7 +12,7 @@ import {
   ExternalLink,
   X,
 } from "lucide-react";
-import type { Book, PortugueseVariant } from "@/data/books";
+import type { Book, EditionVariant } from "@/data/books";
 import { formatBrl, formatBrlInput, parseBrlInput } from "@/lib/currency";
 
 interface BookCardProps {
@@ -30,15 +30,15 @@ interface BookCardProps {
   onPriceChange: (id: string, value: number | null) => void;
 }
 
-function VariantBadge({ variant }: { variant: PortugueseVariant }) {
-  const isPtBr = variant === "PT-BR";
+function VariantBadge({ variant }: { variant: EditionVariant }) {
+  const styles: Record<EditionVariant, string> = {
+    "PT-BR": "border-[#D4E2D7] bg-[#EDF3EE] text-[#3E5C45]",
+    "PT-PT": "border-[#CBD6E2] bg-[#EEF2F6] text-[#364F6B]",
+    EN: "border-[#DEC9A4] bg-[#FBF4E6] text-[#8A5A1E]",
+  };
   return (
     <span
-      className={`inline-flex shrink-0 items-center rounded px-1.5 py-0.5 font-sans text-[10px] font-semibold tracking-[0.04em] border ${
-        isPtBr
-          ? "border-[#D4E2D7] bg-[#EDF3EE] text-[#3E5C45]"
-          : "border-[#CBD6E2] bg-[#EEF2F6] text-[#364F6B]"
-      }`}
+      className={`inline-flex shrink-0 items-center rounded px-1.5 py-0.5 font-sans text-[10px] font-semibold tracking-[0.04em] border ${styles[variant]}`}
     >
       {variant}
     </span>
@@ -502,7 +502,7 @@ export default function BookCard({
             <div>
               <h3 className="flex items-center gap-1.5 font-sans text-[11px] font-semibold tracking-[0.1em] uppercase text-[#5B5349]">
                 <Library className="h-3.5 w-3.5 text-[#9E3F2E]" />
-                <span>Edições conhecidas em português</span>
+                <span>Edições conhecidas</span>
                 {book.knownEditions.length > 0 && (
                   <span className="rounded-full bg-[#EFE9DD] px-1.5 py-[1px] text-[10px] font-semibold text-[#6B6257] tabular-nums">
                     {book.knownEditions.length}

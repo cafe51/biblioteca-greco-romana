@@ -18,13 +18,13 @@ export type Period =
   | "Império Romano"
   | "Antiguidade Tardia";
 
-export type PortugueseVariant = "PT-BR" | "PT-PT";
+export type EditionVariant = "PT-BR" | "PT-PT" | "EN";
 
 export interface KnownEdition {
   title: string;
   publisher: string;
   year: string;
-  variant: PortugueseVariant;
+  variant: EditionVariant;
   translator?: string;
   includedWorks?: string[];
   notes?: string;
@@ -34,7 +34,7 @@ export interface BuyLink {
   store: string;
   editionTitle: string;
   url: string;
-  variant: PortugueseVariant;
+  variant: EditionVariant;
   includedWorks?: string[];
   notes?: string;
 }
@@ -2135,8 +2135,51 @@ export const BOOKS: Book[] = [
     collectionNote:
       "Compõe um tríptico excelente da poesia breve tardia ao lado de Hero e Leandro (Museu) e O Rapto de Helena (Coluto).",
     tags: ["Ciclo Troiano", "Epílio", "Cavalo de Troia"],
-    knownEditions: [],
-    buyLinks: [],
+    knownEditions: [
+      {
+        title: "Oppian. Colluthus. Tryphiodorus (Loeb Classical Library nº 219)",
+        publisher: "Harvard University Press",
+        year: "1928",
+        variant: "EN",
+        translator: "A. W. Mair",
+        includedWorks: [
+          "O Rapto de Helena (Coluto)",
+          "A Tomada de Troia (Trifiodoro)",
+          "Halieutica e Cynegetica (Opiano)",
+        ],
+        notes:
+          "Capa dura bilíngue (grego/inglês) · ISBN 978-0-674-99241-2 · 720 p. · Volume único que cobre Coluto e Trifiodoro.",
+      },
+    ],
+    buyLinks: [
+      {
+        store: "Amazon Brasil",
+        editionTitle:
+          "Oppian. Colluthus. Tryphiodorus — Loeb Classical Library nº 219 (Harvard)",
+        url: "https://www.amazon.com.br/dp/0674992415",
+        variant: "EN",
+        includedWorks: [
+          "O Rapto de Helena (Coluto)",
+          "A Tomada de Troia (Trifiodoro)",
+          "Halieutica e Cynegetica (Opiano)",
+        ],
+        notes:
+          "Amazon Global (impostos inclusos) · Capa dura bilíngue · Trad. A. W. Mair",
+      },
+      {
+        store: "Wook",
+        editionTitle:
+          "Oppian. Colluthus. Tryphiodorus — Loeb Classical Library nº 219 (Harvard)",
+        url: "https://www.wook.pt/livro/oppian-colluthus-tryphiodorus-oppian/21422918",
+        variant: "EN",
+        includedWorks: [
+          "O Rapto de Helena (Coluto)",
+          "A Tomada de Troia (Trifiodoro)",
+          "Halieutica e Cynegetica (Opiano)",
+        ],
+        notes: "Envia ao Brasil · Capa dura bilíngue · Trad. A. W. Mair",
+      },
+    ],
   },
   {
     id: "etiopicas-heliodoro",
@@ -2343,7 +2386,49 @@ export const BOOKS: Book[] = [
         notes:
           "Coleção Ambiente, vol. 4 · Org. Milton Marques Júnior, Fabrício Possebon e Alcione Lucena de Albuquerque · ISBN 978-85-7539-215-7 · 102 p. (esgotada / sebos).",
       },
+      {
+        title: "Oppian. Colluthus. Tryphiodorus (Loeb Classical Library nº 219)",
+        publisher: "Harvard University Press",
+        year: "1928",
+        variant: "EN",
+        translator: "A. W. Mair",
+        includedWorks: [
+          "O Rapto de Helena (Coluto)",
+          "A Tomada de Troia (Trifiodoro)",
+          "Halieutica e Cynegetica (Opiano)",
+        ],
+        notes:
+          "Capa dura bilíngue (grego/inglês) · ISBN 978-0-674-99241-2 · 720 p. · Volume único que cobre Coluto e Trifiodoro.",
+      },
     ],
-    buyLinks: [],
+    buyLinks: [
+      {
+        store: "Amazon Brasil",
+        editionTitle:
+          "Oppian. Colluthus. Tryphiodorus — Loeb Classical Library nº 219 (Harvard)",
+        url: "https://www.amazon.com.br/dp/0674992415",
+        variant: "EN",
+        includedWorks: [
+          "O Rapto de Helena (Coluto)",
+          "A Tomada de Troia (Trifiodoro)",
+          "Halieutica e Cynegetica (Opiano)",
+        ],
+        notes:
+          "Amazon Global (impostos inclusos) · Capa dura bilíngue · Trad. A. W. Mair",
+      },
+      {
+        store: "Wook",
+        editionTitle:
+          "Oppian. Colluthus. Tryphiodorus — Loeb Classical Library nº 219 (Harvard)",
+        url: "https://www.wook.pt/livro/oppian-colluthus-tryphiodorus-oppian/21422918",
+        variant: "EN",
+        includedWorks: [
+          "O Rapto de Helena (Coluto)",
+          "A Tomada de Troia (Trifiodoro)",
+          "Halieutica e Cynegetica (Opiano)",
+        ],
+        notes: "Envia ao Brasil · Capa dura bilíngue · Trad. A. W. Mair",
+      },
+    ],
   },
 ];
