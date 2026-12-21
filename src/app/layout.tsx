@@ -28,7 +28,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Biblioteca de Ficção Clássica — Catálogo Greco-Romano",
   description:
-    "Catálogo cronológico pessoal de literatura ficcional da Antiguidade Greco-Romana, de Homero (c. 750 a.C.) a Coluto (c. 500 d.C.).",
+    "Catálogo cronológico pessoal de literatura clássica da Antiguidade Greco-Romana — epopeias, romances, teatro, lírica, elegia, sátira, fábulas e mitografia — de Homero (c. 750 a.C.) a Coluto (c. 500 d.C.).",
 };
 
 export default function RootLayout({

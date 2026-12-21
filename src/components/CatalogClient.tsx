@@ -32,9 +32,36 @@ interface StoredState {
   notes: Record<string, string>;
   prices: Record<string, number>;
   ownedWorks: Record<string, string[]>;
+  seededOwnedDefaults?: string[];
 }
 
 const STORAGE_KEY = "biblioteca-greco-romana-v1";
+
+// Original v1 catalog defaults so newly added ownedDefault: true works
+// (such as Anacreonte) auto-seed once for returning users without overwriting manual edits.
+const LEGACY_V1_OWNED_DEFAULTS = [
+  "iliada",
+  "odisseia",
+  "teogonia",
+  "trabalhos-e-dias",
+  "hinos-homericos",
+  "escudo-de-hercules",
+  "fabulas-esopo",
+  "tragedias-esquilo",
+  "tragedias-sofocles",
+  "tragedias-euripides",
+  "comedias-aristofanes",
+  "alexandra-licofron",
+  "argonauticas-apolonio",
+  "eneida",
+  "metamorfoses-ovidio",
+  "quereas-e-calirroe",
+  "satyricon",
+  "biblioteca-mitologica-apolodoro",
+  "efesiacas",
+  "asno-de-ouro-apuleio",
+  "dafnis-e-cloe",
+];
 
 interface TimelineSectionMeta {
   id: string;
@@ -129,6 +156,7 @@ function buildDefaultState(books: Book[]): StoredState {
     notes,
     prices: {},
     ownedWorks,
+    seededOwnedDefaults: books.filter((b) => b.ownedDefault).map((b) => b.id),
   };
 }
 
@@ -199,6 +227,9 @@ export default function CatalogClient({ books }: CatalogClientProps) {
   const [ownedWorks, setOwnedWorks] = useState<Record<string, string[]>>(
     defaultState.ownedWorks
   );
+  const [seededOwnedDefaults, setSeededOwnedDefaults] = useState<string[]>(
+    defaultState.seededOwnedDefaults ?? []
+  );
   const [hydrated, setHydrated] = useState(false);
 
   const booksById = useMemo(
@@ -226,10 +257,28 @@ export default function CatalogClient({ books }: CatalogClientProps) {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<StoredState>;
+        const alreadySeeded = new Set(
+          Array.isArray(parsed.seededOwnedDefaults)
+            ? parsed.seededOwnedDefaults.filter((id): id is string => typeof id === "string")
+            : LEGACY_V1_OWNED_DEFAULTS
+        );
         const baseOwnedIds = Array.isArray(parsed.ownedIds)
           ? parsed.ownedIds.filter((id): id is string => typeof id === "string" && booksById.has(id))
           : defaultState.ownedIds;
-        const synced = sanitizeOwnedWorks(parsed.ownedWorks, baseOwnedIds, booksById);
+        const mergedOwnedIds = [...baseOwnedIds];
+        const mergedOwnedSet = new Set(mergedOwnedIds);
+        for (const book of orderedBooks) {
+          if (book.ownedDefault && !alreadySeeded.has(book.id)) {
+            if (!mergedOwnedSet.has(book.id)) {
+              mergedOwnedIds.push(book.id);
+              mergedOwnedSet.add(book.id);
+            }
+            alreadySeeded.add(book.id);
+          }
+        }
+        setSeededOwnedDefaults(Array.from(alreadySeeded));
+
+        const synced = sanitizeOwnedWorks(parsed.ownedWorks, mergedOwnedIds, booksById);
         setOwnedIds(synced.ownedIds);
         setOwnedWorks(synced.ownedWorks);
 
@@ -256,7 +305,7 @@ export default function CatalogClient({ books }: CatalogClientProps) {
     } finally {
       setHydrated(true);
     }
-  }, [booksById, defaultState.ownedIds]);
+  }, [booksById, defaultState.ownedIds, orderedBooks]);
 
   // Persist changes to localStorage
   useEffect(() => {
@@ -268,12 +317,13 @@ export default function CatalogClient({ books }: CatalogClientProps) {
         notes,
         prices,
         ownedWorks,
+        seededOwnedDefaults,
       };
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // Ignore storage quota errors
     }
-  }, [hydrated, ownedIds, priorityIds, notes, prices, ownedWorks]);
+  }, [hydrated, ownedIds, priorityIds, notes, prices, ownedWorks, seededOwnedDefaults]);
 
   const ownedSet = useMemo(() => new Set(ownedIds), [ownedIds]);
   const prioritySet = useMemo(() => new Set(priorityIds), [priorityIds]);
@@ -395,6 +445,7 @@ export default function CatalogClient({ books }: CatalogClientProps) {
       notes,
       prices,
       ownedWorks,
+      seededOwnedDefaults,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json",
@@ -625,9 +676,9 @@ export default function CatalogClient({ books }: CatalogClientProps) {
               Biblioteca de Ficção Clássica
             </h1>
             <p className="mt-3 max-w-[520px] font-serif text-[16.5px] leading-[1.6] text-[#5B5349]">
-              Mapa pessoal das obras ficcionais gregas e latinas — epopeias, romances,
-              teatro, epílios, fábulas e mitografia — de Homero (c. 750 a.C.) a Coluto
-              (c. 500 d.C.).
+              Mapa pessoal de literatura clássica grega e latina — epopeias, romances,
+              teatro, lírica, elegia, sátira, fábulas e mitografia — de Homero (c. 750 a.C.)
+              a Coluto (c. 500 d.C.).
             </p>
           </div>
 
